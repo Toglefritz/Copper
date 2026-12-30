@@ -44,16 +44,25 @@ class AuthenticationToken {
 
   /// Creates a new instance of the [AuthenticationToken] class from a JSON object.
   factory AuthenticationToken.fromJson(Map<String, dynamic> json) {
-    /// Calculate the time at which the token expires.
     final int? expiresIn = json['expires_in'] as int?;
-    // If the "expires_in" property is not present in the JSON object, the token is assumed to be expired already.
-    final DateTime expiresAt = DateTime.now().add(Duration(seconds: expiresIn ?? 0));
+    // A serialized token (see [toJson]) carries an absolute "expires_at" timestamp, which is preferred because
+    // "expires_in" is meaningless once time has passed. Otherwise the expiry is calculated from "expires_in"; if that
+    // is also absent, the token is assumed to be expired already.
+    final String? expiresAtString = json['expires_at'] as String?;
+    final DateTime expiresAt = expiresAtString != null
+        ? DateTime.parse(expiresAtString)
+        : DateTime.now().add(Duration(seconds: expiresIn ?? 0));
 
     // Get an IdToken from the "id_token" field.
+    // The raw ID token is the JWT string when "id_token" is a String. When "id_token" is a Map of already-decoded
+    // claims, no JWT string is available, so [rawIdToken] is the empty string.
     IdToken idToken;
+    String rawIdToken;
     if (json['id_token'] is String) {
-      idToken = IdToken.fromJwt(json['id_token'] as String);
+      rawIdToken = json['id_token'] as String;
+      idToken = IdToken.fromJwt(rawIdToken);
     } else if (json['id_token'] is Map<String, dynamic>) {
+      rawIdToken = '';
       idToken = IdToken.fromJson(json['id_token'] as Map<String, dynamic>);
     } else {
       throw Exception('Failed to parse id_token');
@@ -67,25 +76,24 @@ class AuthenticationToken {
       scopes: json['scope'] as String,
       refreshToken: json['refresh_token'] as String,
       idToken: idToken,
-      rawIdToken: json['id_token'] as String,
+      rawIdToken: rawIdToken,
     );
   }
 
   /// Converts the [AuthenticationToken] instance to a JSON object.
   ///
-  /// Returns a JSON object representing the [AuthenticationToken] instance. Note that the "expiresIn" property is not
-  /// included in the JSON object. This is because, if a token is serialized to JSON and then deserialized at some
-  /// arbitrary time in the future, the "expiresIn" value will be meaningless. Instead, the "expiresAt" property is
-  /// included, which is a timestamp for when the token expires.
+  /// The "id_token" property holds the [rawIdToken] string. Both "expires_in" (when known) and the absolute
+  /// "expires_at" timestamp are written; [AuthenticationToken.fromJson] prefers "expires_at", so a token restored
+  /// at an arbitrary later time keeps its original expiry.
   Map<String, dynamic> toJson() {
     return <String, dynamic>{
       'access_token': token,
       'token_type': tokenType,
-      // The "expires_in" property is not included and the "expires_at" property is included instead.
+      if (expiresIn != null) 'expires_in': expiresIn,
       'expires_at': expiresAt.toIso8601String(),
       'scope': scopes,
       'refresh_token': refreshToken,
-      'id_token': idToken,
+      'id_token': rawIdToken,
     };
   }
 

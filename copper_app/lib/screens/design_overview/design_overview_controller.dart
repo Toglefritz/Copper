@@ -3,6 +3,7 @@ import 'package:copper_app/services/design_analysis/design_analysis_service.dart
 import 'package:copper_app/services/design_analysis/models/analysis_response.dart';
 import 'package:copper_app/services/kicad_parser/kicad_component_pad.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import '../../services/kicad_parser/kicad_pcb_component.dart';
 import '../setup/setup_route.dart';
 import 'design_overview_route.dart';
@@ -171,20 +172,33 @@ class DesignOverviewController extends State<DesignOverviewRoute> {
     // Get the prompt from the text field.
     final String prompt = projectAnalysisPromptController.text;
 
-    // Get an instance of the DesignAnalysisService to send the prompt to the LLM.
-    final DesignAnalysisService designAnalysisService = DesignAnalysisService();
+    final AnalysisResponse analysisResponse;
+    try {
+      // Send the prompt to the LLM and get the response.
+      analysisResponse = await DesignAnalysisService().analyzePCBDesign(
+        pcbDesign: widget.pcbDesign,
+        userQuery: prompt,
+      );
+    } catch (e) {
+      debugPrint('Failed to analyze PCB design with error, $e');
 
-    // Send the prompt to the LLM and get the response.
-    final AnalysisResponse analysisResponse = await designAnalysisService.analyzePCBDesign(
-      pcbDesign: widget.pcbDesign,
-      userQuery: prompt,
-    );
+      // Show a SnackBar to the user to indicate that the analysis failed.
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.analysisFailed),
+        ),
+      );
+      return;
+    } finally {
+      if (mounted) {
+        setState(() {
+          isAnalyzing = false;
+        });
+      }
+    }
 
     debugPrint('Analysis response: ${analysisResponse.responseData}');
-
-    setState(() {
-      isAnalyzing = false;
-    });
 
     if (!mounted) return;
     await DesignOverviewView.showAnalysisResultsModal(

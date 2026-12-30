@@ -99,7 +99,7 @@ class KiCadPCBLayer extends KiCadEntity {
     try {
       return KiCadPCBLayer(
         index: json['index'] as int,
-        type: json['type'] == null ? null : KiCadLayer.fromName(json['type'] as String),
+        type: json['type'] == null ? null : KiCadLayer.fromJsonValue(json['type'] as String),
         purpose: json['purpose'] as String,
       );
     } catch (e) {
@@ -112,7 +112,7 @@ class KiCadPCBLayer extends KiCadEntity {
   Map<String, dynamic> toJson() {
     return {
       'index': index,
-      'type': type?.name,
+      'type': type?.id,
       'purpose': purpose,
     };
   }

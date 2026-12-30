@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:copper_app/services/kicad_parser/kicad_pcb_design.dart';
+import 'package:flutter/foundation.dart';
 
 /// Parses an S-Expression formatted KiCAD PCB file.
 ///
@@ -29,14 +30,26 @@ class KiCadPCBParser {
     // Parse the S-Expression string into a normalized, structured JSON-like object.
     final Map<String, dynamic> parsedData = jsonDecode(jsonEncode(_parseSExpr(sExprString))) as Map<String, dynamic>;
 
-    // Create a KiCadPCBDesign object from the parsed data.
-    final KiCadPCBDesign design = KiCadPCBDesign.fromKiCadSExpr(
-      data: parsedData,
-      fileName: fileName,
-    )
+    // Create a KiCadPCBDesign object from the parsed data. Structurally malformed input (for example a bare token where
+    // a list is expected) surfaces from the design construction as RangeError, TypeError or NoSuchMethodError. Report
+    // all of those as a FormatException so callers only need to handle one exception type for invalid files.
+    final KiCadPCBDesign design;
+    try {
+      design = KiCadPCBDesign.fromKiCadSExpr(
+        data: parsedData,
+        fileName: fileName,
+      );
+    } on FormatException {
+      rethrow;
+    } catch (e) {
+      throw FormatException('Malformed KiCAD PCB structure: $e');
+    }
 
-      // Save the design information to the cloud.
-      ..createCloudDocument();
+    // Save the design information to the cloud. The save is not awaited so that parsing stays synchronous; a failure is
+    // logged instead of becoming an unhandled asynchronous error.
+    design.createCloudDocument().catchError((Object e) {
+      debugPrint('Failed to save the parsed PCB design to the cloud: $e');
+    });
 
     // Return the parsed PCB design.
     return design;
@@ -87,6 +100,11 @@ class KiCadPCBParser {
         if (buffer.isNotEmpty) {
           current.add(buffer);
           buffer = '';
+        }
+
+        // An unmatched closing parenthesis has no parent list to return to.
+        if (stack.isEmpty) {
+          throw FormatException('Unmatched closing parenthesis at position $i.');
         }
 
         // Retrieve parent list from the stack.

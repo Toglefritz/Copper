@@ -28,11 +28,13 @@ void main() {
       expect(token.expiresAt.difference(DateTime.now()).inSeconds.abs(), lessThanOrEqualTo(2));
     });
 
-    test('fromJson with id_token as a map throws because rawIdToken casts it to String (current behavior)', () {
+    test('fromJson with id_token as a map parses the claims and leaves rawIdToken empty', () {
       final Map<String, dynamic> json = buildTokenResponseJson();
       json['id_token'] = IdToken.fromJwt(buildIdTokenJwt()).toJson();
 
-      expect(() => AuthenticationToken.fromJson(json), throwsA(isA<TypeError>()));
+      final AuthenticationToken token = AuthenticationToken.fromJson(json);
+      expect(token.idToken.email, 'jane@example.com');
+      expect(token.rawIdToken, '');
     });
 
     test('fromJson throws when id_token is neither a String nor a map', () {
@@ -52,23 +54,37 @@ void main() {
     });
 
     group('toJson', () {
-      test('omits expires_in, includes expires_at, and embeds the IdToken object', () {
+      test('includes expires_in and expires_at, and writes the raw id token string', () {
         final AuthenticationToken token = buildAuthenticationToken();
         final Map<String, dynamic> json = token.toJson();
 
-        expect(json.containsKey('expires_in'), isFalse);
+        expect(json['expires_in'], 3600);
         expect(json['expires_at'], token.expiresAt.toIso8601String());
         expect(json['access_token'], 'access-token');
         expect(json['token_type'], 'Bearer');
         expect(json['scope'], 'openid profile');
         expect(json['refresh_token'], 'refresh-token');
-        expect(json['id_token'], same(token.idToken));
+        expect(json['id_token'], token.rawIdToken);
       });
 
-      test('does not round trip: fromJson(toJson()) throws (known behavior)', () {
-        final AuthenticationToken token = buildAuthenticationToken();
+      test('omits expires_in when unknown', () {
+        final AuthenticationToken token = buildAuthenticationToken(expiresIn: null);
 
-        expect(() => AuthenticationToken.fromJson(token.toJson()), throwsA(anything));
+        expect(token.toJson().containsKey('expires_in'), isFalse);
+      });
+
+      test('round trips: fromJson(toJson()) restores the token, including expiry', () {
+        final AuthenticationToken token = buildAuthenticationToken();
+        final AuthenticationToken restored = AuthenticationToken.fromJson(token.toJson());
+
+        expect(restored.token, token.token);
+        expect(restored.tokenType, token.tokenType);
+        expect(restored.scopes, token.scopes);
+        expect(restored.refreshToken, token.refreshToken);
+        expect(restored.rawIdToken, token.rawIdToken);
+        expect(restored.idToken.email, token.idToken.email);
+        expect(restored.expiresIn, token.expiresIn);
+        expect(restored.expiresAt, token.expiresAt);
       });
     });
 

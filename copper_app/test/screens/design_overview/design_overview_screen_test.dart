@@ -276,21 +276,24 @@ void main() {
       expect(find.text('Check my power rails'), findsOneWidget);
     });
 
-    testWidgets('failure rethrows and leaves history untouched',
+    testWidgets('failure resets isAnalyzing, shows a snackbar, and leaves history untouched',
         (WidgetTester tester) async {
       final DesignOverviewController controller = await pumpScreen(tester);
       controller.projectAnalysisPromptController.text = 'Will fail';
 
       await withMockClient(respondWith('error', 500), () async {
-        await expectLater(controller.onAnalysisPromptSubmit(), throwsException);
+        await controller.onAnalysisPromptSubmit();
       });
+      await tester.pump();
 
+      expect(controller.isAnalyzing, isFalse);
+      expect(find.text('Failed to analyze the PCB design'), findsOneWidget);
       expect(controller.analysisHistory, isEmpty);
       expect(controller.projectAnalysisPromptController.text, 'Will fail');
       expect(find.text('Analysis Results'), findsNothing);
     });
 
-    testWidgets('failure without a cached token throws before any request',
+    testWidgets('failure without a cached token shows a snackbar before any request',
         (WidgetTester tester) async {
       AuthenticationService.cachedToken = null;
       final DesignOverviewController controller = await pumpScreen(tester);
@@ -298,13 +301,15 @@ void main() {
       await withMockClient(
         respondWith('{}'),
         () async {
-          await expectLater(
-              controller.onAnalysisPromptSubmit(), throwsException,);
+          await controller.onAnalysisPromptSubmit();
         },
         requests: requests,
       );
+      await tester.pump();
 
       expect(requests, isEmpty);
+      expect(controller.isAnalyzing, isFalse);
+      expect(find.text('Failed to analyze the PCB design'), findsOneWidget);
     });
   });
 

@@ -161,7 +161,7 @@ class KiCadPCBComponent extends KiCadEntity {
     try {
       return KiCadPCBComponent(
         name: json['name'] as String,
-        layer: json['layer'] != null ? KiCadLayer.fromName(json['layer'] as String) : null,
+        layer: json['layer'] != null ? KiCadLayer.fromJsonValue(json['layer'] as String) : null,
         position: KiCadPCBComponentPosition.fromJson(json['position'] as Map<String, dynamic>),
         description: json['description'] as String?,
         reference: json['reference'] as String?,
@@ -180,7 +180,7 @@ class KiCadPCBComponent extends KiCadEntity {
   Map<String, dynamic> toJson() {
     return {
       'name': name,
-      'layer': layer?.name,
+      'layer': layer?.id,
       'position': position.toJson(),
       'description': description,
       'reference': reference,

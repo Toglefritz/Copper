@@ -33,9 +33,10 @@ void main() {
       expect(() => KiCadPCBLayer.fromSExpr(<dynamic>['x']), throwsFormatException);
     });
 
-    test('toJson writes the enum name for the type', () {
+    test('toJson writes the layer id for the type', () {
       final KiCadPCBLayer layer = KiCadPCBLayer(index: 1, type: KiCadLayer.bcu, purpose: 'signal');
-      expect(layer.toJson(), <String, dynamic>{'index': 1, 'type': 'bcu', 'purpose': 'signal'});
+      expect(layer.toJson(), <String, dynamic>{'index': 1, 'type': 'B.Cu', 'purpose': 'signal'});
+      expect(KiCadPCBLayer.fromJson(layer.toJson()).type, KiCadLayer.bcu);
       expect(KiCadPCBLayer(index: 2, type: null, purpose: 'user').toJson()['type'], isNull);
     });
 
@@ -44,6 +45,12 @@ void main() {
           KiCadPCBLayer.fromJson(<String, dynamic>{'index': 1, 'type': 'F.Cu', 'purpose': 'signal'});
       expect(layer.type, KiCadLayer.fCu);
       expect(KiCadPCBLayer.fromJson(<String, dynamic>{'index': 1, 'type': null, 'purpose': 'x'}).type, isNull);
+    });
+
+    test('fromJson accepts the legacy enum name for the type', () {
+      final KiCadPCBLayer layer =
+          KiCadPCBLayer.fromJson(<String, dynamic>{'index': 1, 'type': 'fCu', 'purpose': 'signal'});
+      expect(layer.type, KiCadLayer.fCu);
     });
 
     test('fromJson throws FormatException on malformed input', () {

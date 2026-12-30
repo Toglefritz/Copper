@@ -130,11 +130,17 @@ void main() {
       expect(outcome.design, isNull);
     });
 
-    test('unmatched closing parenthesis throws RangeError (current behavior)',
-        () async {
+    test('unmatched closing parenthesis throws FormatException', () async {
       final _Outcome outcome = await parse('(kicad_pcb))');
-      expect(outcome.thrown, isA<RangeError>());
-      expect(outcome.thrown, isNot(isA<FormatException>()));
+      expect(outcome.thrown, isA<FormatException>());
+      expect(outcome.thrown.toString(), contains('Unmatched closing'));
+    });
+
+    test('a bare token where a list is expected throws FormatException',
+        () async {
+      final _Outcome outcome = await parse('(kicad_pcb foo (version 1))');
+      expect(outcome.thrown, isA<FormatException>());
+      expect(outcome.thrown.toString(), contains('Malformed KiCAD PCB'));
     });
 
     test(
@@ -155,15 +161,13 @@ void main() {
 
   group('KiCadPCBParser.parse cloud save side effect', () {
     test(
-        'without a cached token the unawaited save fails asynchronously and the design id stays null',
+        'without a cached token the save failure is handled and the design id stays null',
         () async {
       final _Outcome outcome = await parse(minimalPcb);
 
       expect(outcome.thrown, isNull);
       expect(outcome.design!.id, isNull);
-      expect(outcome.asyncErrors, hasLength(1));
-      expect(
-          outcome.asyncErrors.single.toString(), contains('No bearer token'),);
+      expect(outcome.asyncErrors, isEmpty);
     });
   });
 }

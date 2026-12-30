@@ -163,6 +163,25 @@ The plan first removes the VM compile blocker with the Browser_Seam, then builds
 - [x] 14. Final checkpoint
   - Confirm analyze, tests, coverage gate, and the web build all pass; ask the user if questions arise.
 
+- [x] 15. Fix the defects found by the tests
+  - [x] 15.1 Fix the KiCad parser defects
+    - Make an unmatched `)` throw `FormatException` instead of `RangeError`, make malformed structure throw `FormatException` instead of `NoSuchMethodError`, and handle the error from the unawaited `createCloudDocument()` call in `KiCadPCBParser.parse`
+    - Update the parser tests and Property 1 (and its text in `design.md`) to the new behavior
+    - _Requirements: 2.3, 2.4_
+  - [x] 15.2 Fix the JSON round-trip defects
+    - Make `KiCadPCBLayer` and `KiCadPCBComponent` JSON round-trip (write the layer id, accept the id and the legacy enum name when reading)
+    - Make `AuthenticationToken.toJson` and `fromJson` round-trip, and stop `fromJson` throwing `TypeError` when `id_token` is a map
+    - Update the model tests and Property 2 to cover layers
+    - _Requirements: 2.5, 3.7_
+  - [x] 15.3 Fix analysis error handling and the date doc comment
+    - Add error handling to `DesignOverviewController.onAnalysisPromptSubmit` (reset `isAnalyzing`, show a localized snack bar)
+    - Correct the `formattedDateTime` doc comment to describe the 24-hour behavior
+    - Update the design overview tests
+    - _Requirements: 6.4_
+  - [x] 15.4 Verify the fixes
+    - Run `flutter analyze`, `flutter test --coverage`, `bash tool/check_coverage.sh 95`, and `flutter build web --release`
+    - _Requirements: 9.2, 10.5, 11.5_
+
 ## Notes
 
 - Tasks marked with `*` are optional property-based tests and can be skipped for a faster first pass. Each links to one design property.
@@ -182,7 +201,9 @@ The plan first removes the VM compile blocker with the Browser_Seam, then builds
     { "id": 4, "tasks": ["4.3", "4.4", "5.3", "6.3", "6.4", "7.2", "8", "10.3", "10.4", "10.5"] },
     { "id": 5, "tasks": ["11", "12.1"] },
     { "id": 6, "tasks": ["12.2", "13.1", "13.2"] },
-    { "id": 7, "tasks": ["13.3", "14"] }
+    { "id": 7, "tasks": ["13.3", "14"] },
+    { "id": 8, "tasks": ["15.1", "15.2", "15.3"] },
+    { "id": 9, "tasks": ["15.4"] }
   ]
 }
 ```

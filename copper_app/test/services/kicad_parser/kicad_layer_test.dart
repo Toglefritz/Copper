@@ -14,6 +14,14 @@ void main() {
       expect(KiCadLayer.fromName(''), isNull);
     });
 
+    test('fromJsonValue accepts both the id and the legacy enum name', () {
+      for (final KiCadLayer layer in KiCadLayer.values) {
+        expect(KiCadLayer.fromJsonValue(layer.id), layer);
+        expect(KiCadLayer.fromJsonValue(layer.name), layer);
+      }
+      expect(KiCadLayer.fromJsonValue('Nope'), isNull);
+    });
+
     test('exposes id and description', () {
       expect(KiCadLayer.fCu.id, 'F.Cu');
       expect(KiCadLayer.fCu.description, 'Front copper layer');

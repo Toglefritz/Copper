@@ -80,7 +80,8 @@ void main() {
       );
       final Map<String, dynamic> json = c.toJson();
       expect(json['name'], 'R');
-      expect(json['layer'], 'fCu');
+      expect(json['layer'], 'F.Cu');
+      expect(KiCadPCBComponent.fromJson(json).layer, KiCadLayer.fCu);
       expect(json['position'], <String, dynamic>{'x': 1.0, 'y': 2.0, 'rotation': 0.0});
       expect(json['pads'], hasLength(1));
       expect((json['pads'] as List<dynamic>).first, containsPair('type', 'smd'));
@@ -101,6 +102,16 @@ void main() {
       expect(c.layer, KiCadLayer.bcu);
       expect((c.description, c.reference, c.value), ('d', 'R1', '1k'));
       expect(c.pads.single.code, 1);
+    });
+
+    test('fromJson accepts the legacy enum name for the layer', () {
+      final KiCadPCBComponent c = KiCadPCBComponent.fromJson(<String, dynamic>{
+        'name': 'R',
+        'layer': 'bcu',
+        'position': <String, dynamic>{'x': 1.0, 'y': 2.0, 'rotation': 3.0},
+        'pads': <dynamic>[],
+      });
+      expect(c.layer, KiCadLayer.bcu);
     });
 
     test('fromJson accepts a null layer', () {

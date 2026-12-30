@@ -113,6 +113,7 @@ void main() {
       expect(d.description, 'desc');
       expect(d.fileName, 'board.kicad_pcb');
       expect(d.layers.single.purpose, 'signal');
+      expect(d.layers.single.type, KiCadLayer.fCu);
       expect(d.components.single.name, 'R');
       expect(d.nets.single.code, 1);
     });

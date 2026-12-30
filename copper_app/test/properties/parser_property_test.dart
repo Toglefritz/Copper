@@ -48,14 +48,7 @@ void main() {
         });
 
         if (thrown != null) {
-          // RangeError is included because an unmatched ')' pops an empty stack in the parser (observed behaviour).
-          final bool allowed = thrown is FormatException ||
-              thrown is StateError ||
-              thrown is TypeError ||
-              thrown is RangeError ||
-              // Production defect: malformed input such as "(segment 42 ..." makes the parser call `.first` on a
-              // String, raising NoSuchMethodError. Allowed here to match observed behaviour.
-              thrown is NoSuchMethodError;
+          final bool allowed = thrown is FormatException;
           expect(allowed, isTrue, reason: 'Unexpected ${thrown.runtimeType}: $thrown for input: $input');
         } else {
           expect(design, isNotNull);

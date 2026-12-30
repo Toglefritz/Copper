@@ -225,7 +225,7 @@ A property is a statement that must hold for all generated inputs. Each property
 
 ### Property 1: Parser never crashes with an unexpected exception type
 
-*For any* generated string made of parentheses, whitespace, quotes, and bare tokens, `KiCadPCBParser`'s S-expression parsing either returns a structured map or throws one of `FormatException`, `StateError`, or `TypeError`, and it always terminates.
+*For any* generated string made of parentheses, whitespace, quotes, and bare tokens, `KiCadPCBParser`'s S-expression parsing either returns a design or throws a `FormatException` (never `RangeError`, `TypeError`, or `NoSuchMethodError`), produces no unhandled asynchronous error, and always terminates.
 
 **Validates: Requirements 2.4**
 

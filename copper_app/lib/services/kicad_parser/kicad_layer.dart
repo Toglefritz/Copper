@@ -75,4 +75,11 @@ enum KiCadLayer {
   /// Returns the [KiCadLayer] enum value corresponding to the given layer type ID string.
   static KiCadLayer? fromName(String name) =>
       KiCadLayer.values.firstWhereOrNull((KiCadLayer layer) => layer.id == name);
+
+  /// Returns the [KiCadLayer] for a serialized JSON value.
+  ///
+  /// Accepts the layer [id] (e.g. `F.Cu`, as written by `toJson`) and, for backward compatibility with data stored
+  /// before `toJson` was fixed, the legacy enum name (e.g. `fCu`). Returns null if neither matches.
+  static KiCadLayer? fromJsonValue(String value) =>
+      fromName(value) ?? KiCadLayer.values.firstWhereOrNull((KiCadLayer layer) => layer.name == value);
 }

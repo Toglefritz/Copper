@@ -3,6 +3,10 @@
   "@analysisMessage": {
     "description": "Message displayed when the app is analyzing the PCB design."
   },
+  "analysisFailed": "Failed to analyze the PCB design",
+  "@analysisFailed": {
+    "description": "Message displayed in a SnackBar when analysis of the PCB design fails."
+  },
   "analysisResults": "Analysis Results",
   "@analysisResults": {
     "description": "Title of the analysis results history section."
