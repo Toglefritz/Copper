@@ -1,4 +1,3 @@
-import 'dart:js_interop';
 import 'package:collection/collection.dart';
 import 'package:copper_app/services/database/database_service.dart';
 import 'package:copper_app/services/kicad_parser/kicad_entity.dart';
@@ -176,23 +175,20 @@ class KiCadPCBDesign extends KiCadEntity {
       // Get the generator version from the JSON data.
       final String? generatorVersion = json['generatorVersion'] as String?;
 
-      // Get the layers from the JSON data and convert them from a JSAny object to a Dart List.
-      final JSArray layersJs = json['layers'] as JSArray;
-      final List<dynamic> layers = layersJs.toDart;
+      // Get the layers from the JSON data.
+      final List<dynamic> layers = json['layers'] as List<dynamic>;
       // Convert the layers data into a list of KiCadPCBLayer objects.
       final List<KiCadPCBLayer> layersList =
           layers.map((dynamic layer) => KiCadPCBLayer.fromJson(layer as Map<String, dynamic>)).toList();
 
-      // Get the components from the JSON data and convert them from a JSAny object to a Dart List.
-      final JSArray componentsJs = json['components'] as JSArray;
-      final List<dynamic> components = componentsJs.toDart;
+      // Get the components from the JSON data.
+      final List<dynamic> components = json['components'] as List<dynamic>;
       // Convert the components data into a list of KiCadPCBComponent objects.
       final List<KiCadPCBComponent> componentsList =
           components.map((dynamic component) => KiCadPCBComponent.fromJson(component as Map<String, dynamic>)).toList();
 
-      // Get the nets from the JSON data and convert them from a JSAny object to a Dart List.
-      final JSArray netsJs = json['nets'] as JSArray;
-      final List<dynamic> nets = netsJs.toDart;
+      // Get the nets from the JSON data.
+      final List<dynamic> nets = json['nets'] as List<dynamic>;
       // Convert the nets data into a list of KiCadPCBNet objects.
       final List<KiCadPCBNet> netsList =
           nets.map((dynamic net) => KiCadPCBNet.fromJson(net as Map<String, dynamic>)).toList();

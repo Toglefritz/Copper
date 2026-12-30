@@ -99,6 +99,31 @@ flutter gen-l10n
 flutter run -d chrome
 ```
 
+### Running tests and analysis with Flutter 3.29.0
+
+CI and the test suite target Flutter 3.29.0 (Dart 3.7.0). To use it without replacing a global install, check it out beside it and put it first on `PATH` for the current shell:
+
+```sh
+git clone --depth 1 -b 3.29.0 https://github.com/flutter/flutter.git ~/Development/flutter-3.29.0
+# A shallow clone needs these refs so the flutter tool can compute its engine version:
+git -C ~/Development/flutter-3.29.0 update-ref refs/remotes/origin/master HEAD
+git -C ~/Development/flutter-3.29.0 checkout -B stable HEAD
+
+export PATH=~/Development/flutter-3.29.0/bin:$PATH
+flutter --version   # Flutter 3.29.0, Dart 3.7.0
+```
+
+Then, from `copper_app/`:
+
+```sh
+flutter pub get
+flutter gen-l10n
+flutter analyze
+flutter test
+```
+
+`kiri_check` is pinned to `^1.3.1` because 1.4.0 requires Dart 3.10 or newer.
+
 ## Roadmap & Future Enhancements
 
 🚀 Upcoming Features:
@@ -127,3 +152,12 @@ Rigorous testing has been applied to all AI-suggested outputs, encompassing a wi
 Commitment to the apps's accuracy and functionality is paramount, and feedback or issue reports from users are invited to facilitate continuous improvement.
 
 It is to be understood that this app, like all software, is subject to evolution over time. The developer is dedicated to its progressive refinement and is actively working to surpass the expectations of the community.
+## Authentication Configuration Stub
+
+`lib/services/authentication/models/auth_configuration.dart` is gitignored. To generate a placeholder version (needed for analysis and tests on a fresh checkout), run from `copper_app`:
+
+```sh
+bash tool/ensure_auth_configuration.sh
+```
+
+The script only writes the file when it does not exist; an existing file is never overwritten.

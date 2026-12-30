@@ -1,1 +1,4 @@
 /copper_azure_functions/node_modules
+
+# Test coverage output
+coverage/

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:copper_app/services/authentication/browser/browser_seam.dart';
 import 'package:copper_app/services/authentication/models/auth_configuration.dart';
 import 'package:copper_app/services/authentication/models/authentication_token.dart';
 import 'package:copper_app/services/authentication/models/user.dart';
@@ -9,7 +10,6 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:web/web.dart' as web;
 
 /// A service for authenticating users with Microsoft.
 ///
@@ -63,6 +63,12 @@ class AuthenticationService {
   /// is particularly important when the app sends REST API requests to backend services that require the user's
   /// authentication token.
   static AuthenticationToken? cachedToken;
+
+  /// The seam used for browser-only operations (opening the sign-in popup and receiving its messages).
+  ///
+  /// Defaults to the platform implementation from [createBrowserSeam]. Tests replace this with a fake so the service
+  /// can run on the Dart VM.
+  static BrowserSeam browserSeam = createBrowserSeam();
 
   /// Initializes the authentication service.
   ///
@@ -200,23 +206,21 @@ class AuthenticationService {
     });
 
     // Open the authentication URL in a new browser window.
-    final web.Window? popup = web.window.open(authUrl.toString(), 'SSO Login');
+    final BrowserPopup? popup = browserSeam.openPopup(authUrl.toString(), 'SSO Login');
 
     // Listen for messages from the browser window. After the user authenticates, the SSO system will redirect the user
     // back to the app with an authorization code. The app listens for the redirect URI and extracts the authorization
     // code from the URI.
-    web.window.onMessage.listen((web.MessageEvent event) {
-      if (event.data != null && event.data is String) {
-        final Uri uri = Uri.parse(event.data! as String);
-        if (uri.queryParameters.containsKey('code')) {
-          debugPrint('Successfully received authorization code: ${uri.queryParameters['code']}');
+    browserSeam.messages.listen((String message) {
+      final Uri uri = Uri.parse(message);
+      if (uri.queryParameters.containsKey('code')) {
+        debugPrint('Successfully received authorization code: ${uri.queryParameters['code']}');
 
-          // Get the authorization code from the query parameters and complete the future.
-          completer.complete(uri.queryParameters['code']);
+        // Get the authorization code from the query parameters and complete the future.
+        completer.complete(uri.queryParameters['code']);
 
-          // Close the browser window.
-          popup?.close();
-        }
+        // Close the browser window.
+        popup?.close();
       }
     });
 

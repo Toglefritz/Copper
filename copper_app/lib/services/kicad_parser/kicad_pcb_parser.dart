@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:js_interop';
 
 import 'package:copper_app/services/kicad_parser/kicad_pcb_design.dart';
 
@@ -113,18 +112,6 @@ class KiCadPCBParser {
       else {
         buffer += char;
       }
-    }
-
-    // Convert `JSArray<dynamic>` to a Dart `List<dynamic>` if necessary.
-    // ignore: invalid_runtime_check_with_js_interop_types
-    if (current is JSArray<JSAny>) {
-      current = List<dynamic>.from(current);
-    }
-
-    // Convert `JSArray<dynamic>` to a Dart `List<dynamic>` if necessary.
-    // ignore: invalid_runtime_check_with_js_interop_types
-    if (current is JSArray<JSAny>) {
-      current = List<dynamic>.from(current);
     }
 
     // If `current` contains only one element and that element is a list, extract it.
